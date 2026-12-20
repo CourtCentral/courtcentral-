@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Basketball Tournaments</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#171717;font-family:Arial,sans-serif}
+header{background:#171717;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h2{margin:0}
+nav a{color:white;text-decoration:none;margin-left:15px}
+.hero{background:#222;color:white;padding:65px 8%}
+.hero h1{font-size:42px;margin:0 0 12px}
+section{padding:30px 8%}
+.panel{background:white;padding:20px;border-radius:10px;margin-bottom:16px}
+button{background:#ed7628;color:white;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;margin:5px 3px}
+button.dark{background:#222}
+button.red{background:#b83232}
+input,select{padding:11px;border:1px solid #ccc;border-radius:6px;margin:5px 3px;max-width:100%}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #ddd}
+.hidden{display:none}
+.muted{color:#777}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+footer{background:#171717;color:white;text-align:center;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🏀 BASKETBALL TOURNAMENTS</h2>
+<nav>
+<a href="#" onclick="goHome()">Home</a>
+<a href="#tournaments" onclick="goHome()">Tournaments</a>
+</nav>
+</header>
+
+<div id="home">
+<div class="hero">
+<h1>PLAY. COMPETE. WIN.</h1>
+<p>Create your own basketball tournaments and manage every game.</p>
+<button onclick="document.getElementById('create').scrollIntoView()">Create tournament</button>
+</div>
+
+<section id="tournaments">
+<h2>My tournaments</h2>
+<div id="tournamentList" class="grid"></div>
+</section>
+
+<section id="create">
+<div class="panel">
+<h2>Create a tournament</h2>
+<input id="newName" placeholder="Tournament name">
+<select id="newType">
+<option>3x3 Basketball</option>
+<option>5x5 Basketball</option>
+</select>
+<button onclick="createTournament()">Create tournament</button>
+</div>
+</section>
+</div>
+
+<div id="details" class="hidden">
+<section>
+<button class="dark" onclick="goHome()">← Back to tournaments</button>
+<h1 id="detailTitle"></h1>
+<p id="detailType" class="muted"></p>
+
+<div class="grid">
+<div class="panel">
+<h3>👥 Teams</h3>
+<p id="teamCount">0 teams</p>
+</div>
+<div class="panel">
+<h3>🏀 Matches</h3>
+<p id="matchCount">0 matches</p>
+</div>
+</div>
+
+<div class="panel">
+<h2>Add a team</h2>
+<input id="teamName" placeholder="Team name">
+<button onclick="addTeam()">Add team</button>
+<div id="teamList"></div>
+</div>
+
+<div class="panel">
+<h2>Team players</h2>
+<select id="playerTeam"></select>
+<input id="playerName" placeholder="Player name">
+<button onclick="addPlayer()">Add player</button>
+<div id="playerList"></div>
+</div>
+
+<div class="panel">
+<h2>Create a match</h2>
+<select id="matchHome"></select>
+<select id="matchAway"></select>
+<button onclick="addMatch()">Create match</button>
+<div id="matchList"></div>
+</div>
+
+<div class="panel">
+<h2>🏆 Standings</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Team</th><th>Played</th><th>W</th><th>L</th><th>Points</th></tr></thead>
+<tbody id="standings"></tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+
+<footer>Basketball Tournaments · Play your game.</footer>
+
+<script>
+let tournaments=[];
+let current=-1;
+
+function createTournament(){
+ const name=document.getElementById("newName").value.trim();
+ const type=document.getElementById("newType").value;
+ if(!name){alert("Enter a tournament name");return;}
+ tournaments.push({name,type,teams:[],matches:[]});
+ document.getElementById("newName").value="";
+ showTournaments();
+ openTournament(tournaments.length-1);
+}
+
+function showTournaments(){
+ const list=document.getElementById("tournamentList");
+ list.innerHTML="";
+ if(tournaments.length===0){
+  list.innerHTML="<p>No tournaments yet. Create your first one!</p>";
+  return;
+ }
+ tournaments.forEach((t,i)=>{
+  list.innerHTML+=`<div class="panel">
+   <h3>${safe(t.name)}</h3>
+   <p>${safe(t.type)}</p>
+   <p>${t.teams.length} teams · ${t.matches.length} matches</p>
+   <button onclick="openTournament(${i})">Open tournament →</button>
+   <button class="red" onclick="deleteTournament(${i})">Delete</button>
+  </div>`;
+ });
+}
+
+function deleteTournament(i){
+ if(!confirm("Delete this tournament?"))return;
+ tournaments.splice(i,1);
+ goHome();
+}
+
+function goHome(){
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("details").classList.add("hidden");
+ showTournaments();
+}
+
+function openTournament(i){
+ current=i;
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("details").classList.remove("hidden");
+ document.getElementById("detailTitle").textContent=tournaments[i].name;
+ document.getElementById("detailType").textContent=tournaments[i].type;
+ refresh();
+ window.scrollTo(0,0);
+}
+
+function addTeam(){
+ const name=document.getElementById("teamName").value.trim();
+ if(!name)return alert("Enter a team name");
+ const t=tournaments[current];
+ if(t.teams.some(x=>x.name.toLowerCase()===name.toLowerCase()))
+  return alert("That team already exists");
+ t.teams.push({name,players:[]});
+ document.getElementById("teamName").value="";
+ refresh();
+}
+
+function removeTeam(i){
+ const t=tournaments[current];
+ if(!confirm("Remove this team and its matches?"))return;
+ t.teams.splice(i,1);
+ t.matches=t.matches.filter(m=>m.home!==i&&m.away!==i)
+ .map(m=>({...m,home:m.home>i?m.home-1:m.home,away:m.away>i?m.away-1:m.away}));
+ refresh();
+}
+
+function addPlayer(){
+ const team=Number(document.getElementById("playerTeam").value);
+ const name=document.getElementById("playerName").value.trim();
+ if(!name)return alert("Enter a player name");
+ if(!tournaments[current].teams[team])return;
+ tournaments[current].teams[team].players.push(name);
+ document.getElementById("playerName").value="";
+ refresh();
+}
+
+function addMatch(){
+ const home=Number(document.getElementById("matchHome").value);
+ const away=Number(document.getElementById("matchAway").value);
+ const t=tournaments[current];
+ if(t.teams.length<2)return alert("Add at least two teams first");
+ if(home===away)return alert("Choose two different teams");
+ t.matches.push({home,away,hs:"",as:""});
+ refresh();
+}
+
+function saveScore(i){
+ const m=tournaments[current].matches[i];
+ const hs=document.getElementById("scoreH"+i).value;
+ const as=document.getElementById("scoreA"+i).value;
+ if(hs===""||as==="")return alert("Enter both scores");
+ if(Number(hs)<0||Number(as)<0)return alert("Scores cannot be negative");
+ m.hs=Number(hs);
+ m.as=Number(as);
+ refresh();
+}
+
+function refresh(){
+ const t=tournaments[current];
+ document.getElementById("teamCount").textContent=t.teams.length+" teams";
+ document.getElementById("matchCount").textContent=t.matches.length+" matches";
+
+ document.getElementById("teamList").innerHTML=t.teams.map((team,i)=>
+ `<p><b>${safe(team.name)}</b> · ${team.players.length} players
+ <button class="red" onclick="removeTeam(${i})">Remove</button></p>`
+ ).join("")||"<p class='muted'>No teams added yet.</p>";
+
+ const options=t.teams.map((team,i)=>`<option value="${i}">${safe(team.name)}</option>`).join("");
+ ["playerTeam","matchHome","matchAway"].forEach(id=>{
+  document.getElementById(id).innerHTML=options;
+ });
+ document.getElementById("playerList").innerHTML=t.teams.map(team=>
+ `<p><b>${safe(team.name)}:</b> ${team.players.map(safe).join(", ")||"No players yet"}</p>`
+ ).join("")||"<p class='muted'>Add a team first.</p>";
+
+ document.getElementById("matchList").innerHTML=t.matches.map((m,i)=>
+ `<div class="panel">
+ <b>${safe(t.teams[m.home].name)} vs ${safe(t.teams[m.away].name)}</b>
+ <p>${m.hs===""?"Not played":m.hs+" - "+m.as}</p>
+ <input id="scoreH${i}" type="number" min="0" placeholder="Home score" value="${m.hs}">
+ <input id="scoreA${i}" type="number" min="0" placeholder="Away score" value="${m.as}">
+ <button onclick="saveScore(${i})">Save score</button>
+ </div>`
+ ).join("")||"<p class='muted'>No matches yet.</p>";
+
+ const rows=t.teams.map((team,i)=>{
+  let played=0,wins=0,losses=0,points=0;
+  t.matches.forEach(m=>{
+   if(m.hs===""||m.as==="")return;
+   if(m.home!==i&&m.away!==i)return;
+   played++;
+   const won=(m.home===i&&m.hs>m.as)||(m.away===i&&m.as>m.hs);
+   if(won){wins++;points+=2;}else if(m.hs!==m.as){losses++;}else{points++;}
+  });
+  return {name:team.name,played,wins,losses,points};
+ }).sort((a,b)=>b.points-a.points||b.wins-a.wins);
+
+ document.getElementById("standings").innerHTML=rows.map(r=>
+ `<tr><td>${safe(r.name)}</td><td>${r.played}</td><td>${r.wins}</td><td>${r.losses}</td><td>${r.points}</td></tr>`
+ ).join("");
+}
+
+function safe(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+showTournaments();
+</script>
+</body>
+</html>
