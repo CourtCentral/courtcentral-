@@ -583,6 +583,12 @@ function drawBracket(){
   m.winner_team_id
  );
 
+ const thirdMatch=bracketMatches.find(
+  m=>m.round_name==="Third Place" &&
+  m.status==="completed" &&
+  m.winner_team_id
+ );
+
  let celebration="";
 
  if(finalMatch){
@@ -592,6 +598,10 @@ function drawBracket(){
     ?finalMatch.away_team_id
     :finalMatch.home_team_id
   );
+
+  const thirdPlace=thirdMatch
+   ?teamLabel(thirdMatch.winner_team_id)
+   :"Not decided yet";
 
   celebration=`
    <div style="
@@ -631,7 +641,7 @@ function drawBracket(){
      <div style="padding:15px;background:#f3e0d0;border-radius:10px;flex:1">
       <div style="font-size:30px">🥉</div>
       <b>3rd place</b>
-      <div>Not decided</div>
+      <div>${esc(thirdPlace)}</div>
      </div>
     </div>
 
@@ -712,6 +722,40 @@ async function advanceBracketIfRoundComplete(roundName){
  const winners=roundMatches.map(m=>m.winner_team_id);
 
  if(winners.length<2 || winners.length%2!==0)return;
+
+ if(roundName==="Semifinals"){
+  const losers=roundMatches.map(m=>
+   m.winner_team_id===m.home_team_id
+    ?m.away_team_id
+    :m.home_team_id
+  );
+
+  const existingThird=await db.from("bracket_matches")
+   .select("id")
+   .eq("tournament_id",activeTournament.id)
+   .eq("round_name","Third Place");
+
+  if(existingThird.error){
+   alert(existingThird.error.message);
+   return;
+  }
+
+  if(!existingThird.data.length){
+   const {error}=await db.from("bracket_matches").insert([{
+    tournament_id:activeTournament.id,
+    round_name:"Third Place",
+    match_number:1,
+    home_team_id:losers[0],
+    away_team_id:losers[1],
+    status:"scheduled"
+   }]);
+
+   if(error){
+    alert(error.message);
+    return;
+   }
+  }
+ }
 
  let nextRound;
 
