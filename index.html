@@ -614,23 +614,123 @@ async function generateBracket(){
  await loadTournamentData();
  activeTab="bracket";renderTournament();
 }
+async function advanceBracketIfRoundComplete(roundName){
+ const roundMatches=bracketMatches
+  .filter(m=>m.round_name===roundName)
+  .sort((a,b)=>a.match_number-b.match_number);
+
+ if(!roundMatches.length ||
+    roundMatches.some(m=>m.status!=="completed" || !m.winner_team_id)){
+  return;
+ }
+
+ const winners=roundMatches.map(m=>m.winner_team_id);
+
+ if(winners.length<2 || winners.length%2!==0)return;
+
+ let nextRound;
+
+ if(winners.length===2) nextRound="Final";
+ else if(winners.length===4) nextRound="Semifinals";
+ else if(winners.length===8) nextRound="Quarterfinals";
+ else if(winners.length===16) nextRound="Round of 16";
+ else if(winners.length===32) nextRound="Round of 32";
+ else return;
+
+ const existing=await db.from("bracket_matches")
+  .select("id")
+  .eq("tournament_id",activeTournament.id)
+  .eq("round_name",nextRound);
+
+ if(existing.error){
+  alert(existing.error.message);
+  return;
+ }
+
+ if(existing.data.length)return;
+
+ const rows=[];
+
+ for(let i=0;i<winners.length;i+=2){
+  rows.push({
+   tournament_id:activeTournament.id,
+   round_name:nextRound,
+   match_number:(i/2)+1,
+   home_team_id:winners[i],
+   away_team_id:winners[i+1],
+   status:"scheduled"
+  });
+ }
+
+ const {error}=await db.from("bracket_matches").insert(rows);
+
+ if(error)alert("Could not create next round: "+error.message);
+}
 async function editBracketMatch(id){
  const match=bracketMatches.find(m=>m.id===id);
  if(!match)return;
- const home=prompt(`${teamLabel(match.home_team_id)} score:`,match.home_score??"");
+
+ const home=prompt(
+  `${teamLabel(match.home_team_id)} score:`,
+  match.home_score??""
+ );
  if(home===null)return;
- const away=prompt(`${teamLabel(match.away_team_id)} score:`,match.away_score??"");
+
+ const away=prompt(
+  `${teamLabel(match.away_team_id)} score:`,
+  match.away_score??""
+ );
  if(away===null)return;
- if(home===""||away===""){alert("Enter both scores.");return;}
- const homeScore=Number(home),awayScore=Number(away);
- if(!Number.isFinite(homeScore)||!Number.isFinite(awayScore)||homeScore===awayScore){alert("Enter valid scores. A playoff match cannot end in a tie.");return;}
- const winner=homeScore>awayScore?match.home_team_id:match.away_team_id;
+
+ if(home===""||away===""){
+  alert("Enter both scores.");
+  return;
+ }
+
+ const homeScore=Number(home);
+ const awayScore=Number(away);
+
+ if(!Number.isFinite(homeScore)||
+    !Number.isFinite(awayScore)||
+    homeScore===awayScore){
+  alert("Enter valid scores. A playoff match cannot end in a tie.");
+  return;
+ }
+
+ const winner=homeScore>awayScore
+  ?match.home_team_id
+  :match.away_team_id;
+
  const {error}=await db.from("bracket_matches").update({
-  home_score:homeScore,away_score:awayScore,winner_team_id:winner,status:"completed"
+  home_score:homeScore,
+  away_score:awayScore,
+  winner_team_id:winner,
+  status:"completed"
  }).eq("id",id);
- if(error){alert(error.message);return;}
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ const result=await db.from("bracket_matches")
+  .select("*")
+  .eq("tournament_id",activeTournament.id)
+  .order("match_number");
+
+ if(result.error){
+  alert(result.error.message);
+  return;
+ }
+
+ bracketMatches=result.data||[];
+
+ await advanceBracketIfRoundComplete(match.round_name);
+
  await loadTournamentData();
- activeTab="bracket";renderTournament();
+
+ activeTab="bracket";
+ renderTournament();
 }
 async function start(){
  const {data}=await db.auth.getSession();
