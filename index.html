@@ -5,698 +5,641 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Court Central</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --orange: #ff8615;
-  --ink: #111;
-  --muted: #737373;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  color: var(--ink);
-  background: #f5f5f5;
-}
-button, input, select { font: inherit; }
-button { cursor: pointer; }
-.hidden { display: none !important; }
-
-.auth-page {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.15fr .85fr;
-}
-.auth-info {
-  min-height: 100vh;
-  padding: 8%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  color: white;
-  background:
-    linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.65)),
-    url("https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1800&q=85") center/cover;
-}
-.auth-info h1 {
-  font-size: clamp(44px,6vw,76px);
-  line-height: 1;
-}
-.auth-info h1 span { color: var(--orange); }
-.auth-info p { font-size: 19px; line-height: 1.6; }
-.features { margin-top: 30px; line-height: 3; font-weight: bold; }
-.auth-panel-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 35px;
-  background: white;
-}
-.auth-panel { width: min(100%,420px); }
-.auth-panel h2 { font-size: 32px; }
-.small-brand {
-  color: var(--orange);
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-.auth-panel label {
-  display: block;
-  margin: 16px 0 7px;
-  font-weight: bold;
-  font-size: 13px;
-}
-.auth-panel input {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.primary-btn {
-  background: var(--orange);
-  color: #111;
-  border: 0;
-  border-radius: 8px;
-  padding: 14px 18px;
-  font-weight: bold;
-}
-.auth-submit { width: 100%; margin-top: 20px; }
-.text-btn {
-  border: 0;
-  background: transparent;
-  color: #d96800;
-  font-weight: bold;
-}
-.auth-switch { text-align: center; margin-top: 22px; }
-.message { color: #a64c00; font-size: 14px; }
-
-.app-header {
-  background: #111;
-  color: white;
-  padding: 20px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.logout-btn {
-  background: transparent;
-  color: white;
-  border: 1px solid #666;
-  border-radius: 7px;
-  padding: 10px 15px;
-}
-.dashboard-main {
-  max-width: 1150px;
-  margin: 35px auto;
-  padding: 0 18px;
-}
-.panel, .tournament-card {
-  background: white;
-  border: 1px solid #e8e8e8;
-  border-radius: 13px;
-  padding: 24px;
-  margin-bottom: 22px;
-}
-.field, .select-field {
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 7px;
-}
-.create-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  gap: 12px;
-}
-.create-grid input, .create-grid select { width: 100%; }
-.create-grid label {
-  display: block;
-  font-size: 13px;
-  font-weight: bold;
-  margin-bottom: 6px;
-}
-.create-actions { margin-top: 15px; }
-.section {
-  border-top: 1px solid #eee;
-  margin-top: 20px;
-  padding-top: 17px;
-}
-.tag {
-  display: inline-block;
-  background: #fff0e2;
-  color: #b95800;
-  padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 12px;
-}
-.muted { color: #737373; }
-.team-row, .match-row {
-  padding: 12px 0;
-  border-bottom: 1px solid #eee;
-}
-.inline-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.inline-form input, .inline-form select {
-  flex: 1;
-  min-width: 120px;
-}
-.small-btn {
-  border: 0;
-  border-radius: 6px;
-  padding: 9px 12px;
-  background: #111;
-  color: white;
-}
-.remove-btn { background: #f7e9e9; color: #9c2929; }
-.score-form { margin-top: 10px; }
-.score-form input {
-  width: 105px;
-  padding: 9px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-}
-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-th, td {
-  padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid #eee;
-}
-th { color: #777; font-size: 12px; }
-@media(max-width:750px) {
-  .auth-page { grid-template-columns: 1fr; }
-  .auth-info { min-height: 430px; padding: 35px 25px; }
-  .auth-panel-wrap { padding: 40px 25px; }
-  .create-grid { grid-template-columns: 1fr; }
+:root{--orange:#ff8615;--ink:#111;--muted:#737373;--line:#e9e9e9;--paper:#f5f5f5}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--paper)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.auth-page{min-height:100vh;display:grid;grid-template-columns:1.15fr .85fr}
+.auth-info{min-height:100vh;padding:8%;display:flex;flex-direction:column;justify-content:center;color:#fff;background:linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.65)),url("https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1800&q=85") center/cover}
+.auth-info h1{font-size:clamp(44px,6vw,76px);line-height:1}
+.auth-info h1 span{color:var(--orange)}
+.auth-info p{font-size:19px;line-height:1.6}
+.features{margin-top:30px;line-height:3;font-weight:bold}
+.auth-panel-wrap{display:flex;align-items:center;justify-content:center;padding:35px;background:#fff}
+.auth-panel{width:min(100%,420px)}
+.auth-panel h2{font-size:32px}
+.small-brand{color:var(--orange);font-weight:bold;letter-spacing:2px}
+.auth-panel label{display:block;margin:16px 0 7px;font-weight:bold;font-size:13px}
+.auth-panel input{width:100%;padding:14px;border:1px solid #ddd;border-radius:8px}
+.pri
+me{background:var(--orange);color:white;border:0;border-radius:8px;padding:14px 20px;font-weight:bold}
+.auth-panel button{width:100%;margin-top:22px}
+.auth-switch{text-align:center;margin-top:18px;color:var(--muted);font-size:14px}
+.auth-switch a{color:var(--orange);font-weight:bold;cursor:pointer}
+.error{color:#c62828;font-size:13px;margin-top:12px}
+.success{color:#16803c;font-size:13px;margin-top:12px}
+.app{min-height:100vh}
+.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5}
+.brand{font-size:23px;font-weight:900;letter-spacing:-1px}
+.brand span{color:var(--orange)}
+.top-actions{display:flex;gap:12px;align-items:center}
+.btn{border:0;border-radius:8px;padding:11px 16px;font-weight:bold;background:#eee;color:#111}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.dark{background:#111;color:#fff}
+.btn.danger{background:#ffe9e9;color:#b00020}
+.main{ max-width:1150px;
+ margin:35px auto;
+ padding:25px 22px;
+ background:linear-gradient(rgba(255,255,255,.92),rgba(255,255,255,.92)),
+ url("https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1800&q=85") center/cover fixed;
+ border-radius:16px;
+ min-height:80vh;}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.page-heading h1{font-size:34px;margin:0}
+.muted{color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px}
+.panel h2{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;background:#fff}
+.field textarea{min-height:90px;resize:vertical}
+.team-input-list{display:grid;gap:10px}
+.team-input-row{display:flex;gap:8px}
+.team-input-row input{flex:1}
+.team-input-row button{border:0;border-radius:8px;padding:0 14px;background:#ffe9e9;color:#b00020}
+.tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.tab{padding:13px 18px;border:0;background:transparent;color:var(--muted);font-weight:bold;white-space:nowrap;border-bottom:3px solid transparent}
+.tab.active{color:#111;border-bottom-color:var(--orange)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;color:var(--muted)}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:#fafafa}
+.team-name{font-weight:bold}
+.team-logo{width:42px;height:42px;object-fit:cover;border-radius:50%;background:#eee}
+.team-heading{display:flex;align-items:center;gap:13px}
+.team-list{display:grid;gap:10px}
+.team-card{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.team-card:hover{border-color:var(--orange)}
+.match-card{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:#fff}
+.match-teams{font-weight:bold}
+.match-score{font-size:20px;font-weight:900;white-space:nowrap}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.modal-backdrop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:#fff;border-radius:14px;padding:24px;width:min(100%,520px);max-height:90vh;overflow:auto}
+.modal h2{margin-top:0}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.bracket{display:flex;gap:25px;overflow-x:auto;padding:15px 0}
+.bracket-round{min-width:220px}
+.bracket-round h3{font-size:14px;color:var(--muted)}
+.bracket-game{border:1px solid var(--line);border-radius:10px;margin-bottom:18px;overflow:hidden}
+.bracket-team{padding:12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.bracket-team:last-child{border-bottom:0}
+.bracket-team.winner{font-weight:bold;background:#fff4e8}
+@media(max-width:760px){
+.auth-page{grid-template-columns:1fr}
+.auth-info{min-height:280px;padding:35px}
+.auth-info h1{font-size:42px;margin:12px 0}
+.auth-info p{font-size:15px}
+.features{display:none}
+.auth-panel-wrap{padding:30px 22px}
+.topbar{padding:0 16px}
+.main{margin:24px auto;padding:0 14px}
+.page-heading{align-items:flex-start;flex-direction:column}
+.match-card{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
-
 <body>
-
-<section id="authScreen" class="auth-page">
-  <div class="auth-info">
-    <h1>Welcome to<br><span>Court Central</span></h1>
-    <p>Make your own tournaments. Create your leagues. Make as many tournaments as you want!</p>
-    <div class="features">
-      ✓ Make your leagues<br>
-      ✓ Create matches and scores<br>
-      ✓ Share with your friends
-    </div>
-  </div>
-
-  <div class="auth-panel-wrap">
-    <div class="auth-panel">
-      <div class="small-brand">COURT CENTRAL</div>
-      <h2 id="authTitle">Create your account</h2>
-      <p class="muted" id="authSubtitle">Start managing your basketball tournaments.</p>
-
-      <form id="authForm">
-        <label for="authEmail">Email address</label>
-        <input id="authEmail" type="email" placeholder="you@example.com" required>
-
-        <label for="authPassword">Password</label>
-        <input id="authPassword" type="password" minlength="6" placeholder="At least 6 characters" required>
-
-        <button class="primary-btn auth-submit" id="authSubmit" type="submit">Create account</button>
-      </form>
-
-      <p class="auth-switch">
-        <span id="authSwitchText">Already have an account?</span>
-        <button class="text-btn" id="authSwitchButton" type="button">Log in</button>
-      </p>
-      <p id="authMessage" class="message"></p>
-    </div>
-  </div>
-</section>
-
-<div id="appScreen" class="hidden">
-  <header class="app-header">
-    <strong>COURT CENTRAL</strong>
-    <button id="logoutButton" class="logout-btn">Log out</button>
-  </header>
-
-  <main class="dashboard-main">
-    <h1>Your tournaments</h1>
-    <p id="userEmail" class="muted"></p>
-
-    <section class="panel">
-      <h2>Create a tournament</h2>
-      <div class="create-grid">
-        <div>
-          <label for="tournamentName">Tournament name</label>
-          <input class="field" id="tournamentName" placeholder="Tournament name">
-        </div>
-        <div>
-          <label for="tournamentFormat">Format</label>
-          <select class="select-field" id="tournamentFormat">
-            <option value="3x3">3x3 Basketball</option>
-            <option value="5x5">5v5 Basketball</option>
-          </select>
-        </div>
-        <div>
-          <label for="startDate">Start date</label>
-          <input class="field" id="startDate" type="date">
-        </div>
-        <div>
-          <label for="endDate">End date</label>
-          <input class="field" id="endDate" type="date">
-        </div>
-      </div>
-      <p><label><input id="publicTournament" type="checkbox" checked> Public tournament</label></p>
-      <button id="createTournamentButton" class="primary-btn">+ Create tournament</button>
-      <p id="createMessage" class="message"></p>
-    </section>
-
-    <h2>Your leagues</h2>
-    <div id="tournamentList"></div>
-  </main>
-</div>
-
+<div id="root"></div>
 <script>
 const SUPABASE_URL = "https://epxmmdywufzflpqniwsx.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vnw34lRW-9CTNIpMbMgRlA_o52AoJQS";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+const SUPABASE_KEY = "sb_publishable_vnw34lRW-9CTNIpMbMgRlA_o52AoJQS";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
-let authMode = "signup";
+let activeTournament = null;
+let activeTab = "standings";
+let matchTab = "upcoming";
+let currentTeam = null;
+let tournaments = [];
+let teams = [];
+let matches = [];
+let players = [];
+let bracketMatches = [];
 
-const authScreen = document.getElementById("authScreen");
-const appScreen = document.getElementById("appScreen");
-const authMessage = document.getElementById("authMessage");
-const tournamentList = document.getElementById("tournamentList");
+const root = document.getElementById("root");
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  })[char]);
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[ch]));
 }
-
-function setAuthMode(mode) {
-  authMode = mode;
-  const signup = mode === "signup";
-  document.getElementById("authTitle").textContent =
-    signup ? "Create your account" : "Welcome back";
-  document.getElementById("authSubtitle").textContent =
-    signup ? "Start managing your basketball tournaments." : "Log in to your account.";
-  document.getElementById("authSubmit").textContent =
-    signup ? "Create account" : "Log in";
-  document.getElementById("authSwitchText").textContent =
-    signup ? "Already have an account?" : "Don't have an account?";
-  document.getElementById("authSwitchButton").textContent =
-    signup ? "Log in" : "Create account";
-  authMessage.textContent = "";
+function showMessage(id,message,type="error"){
+ const el=document.getElementById(id);
+ if(el){el.textContent=message;el.className=type;}
 }
-
-document.getElementById("authSwitchButton").onclick = () => {
-  setAuthMode(authMode === "signup" ? "login" : "signup");
-};
-
-document.getElementById("authForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const email = document.getElementById("authEmail").value.trim();
-  const password = document.getElementById("authPassword").value;
-  const button = document.getElementById("authSubmit");
-  button.disabled = true;
-
-  try {
-    if (authMode === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) throw error;
-      if (data.session) {
-        authMessage.textContent = "Account created!";
-        await refreshApp();
-      } else {
-        authMessage.textContent = "Account created! Check your email to confirm, then log in.";
-      }
-    } else {
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      await refreshApp();
-    }
-  } catch (error) {
-    authMessage.textContent = error.message;
-  } finally {
-    button.disabled = false;
-    button.textContent = authMode === "signup" ? "Create account" : "Log in";
-  }
-});
-
-document.getElementById("logoutButton").onclick = async () => {
-  await supabaseClient.auth.signOut();
-  await refreshApp();
-};
-
-async function refreshApp() {
-  const { data, error } = await supabaseClient.auth.getSession();
-  if (error) {
-    authMessage.textContent = error.message;
-    return;
-  }
-
-  currentUser = data.session?.user ?? null;
-  authScreen.classList.toggle("hidden", !!currentUser);
-  appScreen.classList.toggle("hidden", !currentUser);
-
-  if (currentUser) {
-    document.getElementById("userEmail").textContent = "Signed in as " + currentUser.email;
-    await loadTournaments();
-  } else {
-    tournamentList.innerHTML = "";
-  }
+function formatDate(value){
+ if(!value)return "Date not set";
+ return new Date(value).toLocaleDateString();
 }
-
-document.getElementById("createTournamentButton").onclick = createTournament;
-
-async function createTournament() {
-  const name = document.getElementById("tournamentName").value.trim();
-  const message = document.getElementById("createMessage");
-
-  if (!name) {
-    message.textContent = "Please enter a tournament name.";
-    return;
-  }
-
-  const { error } = await supabaseClient.from("tournaments").insert({
-    owner_id: currentUser.id,
-    name,
-    format: document.getElementById("tournamentFormat").value,
-    start_date: document.getElementById("startDate").value || null,
-    end_date: document.getElementById("endDate").value || null,
-    is_public: document.getElementById("publicTournament").checked
-  });
-
-  if (error) {
-    message.textContent = error.message;
-  } else {
-    message.textContent = "Tournament created!";
-    document.getElementById("tournamentName").value = "";
-    await loadTournaments();
-  }
+function logoHTML(team){
+ return team.logo_url
+  ? `<img class="team-logo" src="${esc(team.logo_url)}" alt="">`
+  : `<div class="team-logo" style="display:grid;place-items:center;font-weight:bold">🏀</div>`;
 }
-
-async function loadTournaments() {
-  const { data, error } = await supabaseClient.from("tournaments")
-    .select("*").order("created_at", { ascending: false });
-
-  if (error) {
-    tournamentList.textContent = "Could not load tournaments: " + error.message;
-    return;
-  }
-
-  tournamentList.innerHTML = "";
-  for (const tournament of data || []) {
-    await renderTournament(tournament);
-  }
-
-  if (!data || !data.length) {
-    tournamentList.innerHTML = "<p class='muted'>No tournaments yet. Create your first one above.</p>";
-  }
+function header(){
+ return `<header class="topbar">
+  <div class="brand" onclick="dashboard()" style="cursor:pointer">COURT <span>CENTRAL</span></div>
+  <div class="top-actions">
+   <button class="btn" onclick="dashboard()">⌂ Home</button>
+   <span class="muted">${esc(currentUser?.email || "")}</span>
+   <button class="btn" onclick="logout()">Log out</button>
+  </div>
+ </header>`;
 }
-
-async function renderTournament(tournament) {
-  const isOwner = tournament.owner_id === currentUser.id;
-  const card = document.createElement("article");
-  card.className = "tournament-card";
-  card.innerHTML = `
-    <h3>${escapeHTML(tournament.name)}</h3>
-    <span class="tag">${escapeHTML(tournament.format)}</span>
-    <span class="tag">${tournament.is_public ? "Public" : "Private"}</span>
-    <p class="muted">${escapeHTML(tournament.start_date || "No start date")}</p>
-
-    <div class="section">
-      <h3>Teams and players</h3>
-      <div class="teams-area">Loading teams...</div>
-      ${isOwner ? `
-        <div class="inline-form">
-          <input class="field new-team" placeholder="Team name">
-          <button class="small-btn add-team">Add team</button>
-        </div>` : ""}
+function authPage(mode="signup"){
+ const signup=mode==="signup";
+ root.innerHTML=`<div class="auth-page">
+  <section class="auth-info">
+   <div class="small-brand">COURT CENTRAL</div>
+   <h1>Welcome to<br><span>Court Central</span></h1>
+   <p>Make your own tournaments. Create your leagues. Make as many tournaments as you want!</p>
+   <div class="features">✓ Make your leagues<br>✓ Create matches and scores<br>✓ Share with your friends</div>
+  </section>
+  <section class="auth-panel-wrap"><div class="auth-panel">
+   <div class="small-brand">COURT CENTRAL</div>
+   <h2>${signup?"Create your account":"Welcome back"}</h2>
+   <p class="muted">${signup?"Start organising your basketball tournaments.":"Log in to manage your tournaments."}</p>
+   <form id="authForm">
+    ${signup?'<div class="field"><label>Your name</label><input id="authName" autocomplete="name" required></div>':""}
+    <div class="field"><label>Email</label><input id="authEmail" type="email" autocomplete="email" required></div>
+    <div class="field"><label>Password</label><input id="authPassword" type="password" minlength="6" required></div>
+    <button class="btn primary" type="submit">${signup?"Create account":"Log in"}</button>
+    <div id="authMessage" class="error"></div>
+   </form>
+   <div class="auth-switch">${signup?"Already have an account?":"New to Court Central?"}
+    <a onclick="authPage('${signup?"login":"signup"}')">${signup?"Log in":"Sign up"}</a>
+   </div>
+  </div></section>
+ </div>`;
+ document.getElementById("authForm").addEventListener("submit",handleAuth);
+}
+async function handleAuth(event){
+ event.preventDefault();
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const signup=!!document.getElementById("authName");
+ showMessage("authMessage","Please wait...");
+ let result;
+ if(signup){
+  const name=document.getElementById("authName").value.trim();
+  result=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
+ }else{
+  result=await db.auth.signInWithPassword({email,password});
+ }
+ if(result.error){showMessage("authMessage",result.error.message);return;}
+ if(signup&&!result.data.session){
+  showMessage("authMessage","Check your email to confirm your account.","success");
+  return;
+ }
+ currentUser=result.data.user;
+ await loadDashboard();
+}
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ activeTournament=null;
+ authPage("login");
+}
+async function loadDashboard(){
+ const {data,error}=await db.from("tournaments").select("*").order("created_at",{ascending:false});
+ if(error){root.innerHTML=header()+`<main class="main"><p class="error">${esc(error.message)}</p></main>`;return;}
+ tournaments=data||[];
+ dashboard();
+}
+function dashboard(){
+ activeTournament=null;
+ root.innerHTML=header()+`<main class="main">
+  <div class="page-heading">
+   <div><h1>Your tournaments</h1><p class="muted">Create and manage your basketball competitions.</p></div>
+   <button class="btn primary" onclick="createTournamentPage()">+ New tournament</button>
+  </div>
+  ${tournaments.length?`<div class="grid">${tournaments.map(t=>`
+   <div class="panel" style="cursor:pointer" onclick="openTournament('${t.id}')">
+    <div class="small-brand">${esc(t.format||"BASKETBALL")}</div>
+    <h2>${esc(t.name)}</h2>
+    <p class="muted">${formatDate(t.start_date)} – ${formatDate(t.end_date)}</p>
+    <span class="btn primary">Open tournament</span>
+   </div>`).join("")}</div>`:
+   `<div class="panel empty"><h2>No tournaments yet</h2><p>Create your first tournament to get started.</p></div>`}
+ </main>`;
+}
+function createTournamentPage(){
+ root.innerHTML=header()+`<main class="main">
+  <div class="page-heading"><h1>Create tournament</h1><button class="btn" onclick="dashboard()">Cancel</button></div>
+  <div class="panel">
+   <form id="createTournamentForm">
+    <div class="field"><label>Tournament name</label><input id="tName" required maxlength="80" placeholder="Summer Basketball League"></div>
+    <div class="grid">
+     <div class="field"><label>Format</label><select id="tFormat"><option value="5v5">5 vs 5</option><option value="3x3">3 vs 3</option></select></div>
+     <div class="field"><label>Playoff qualification</label><select id="tQualifiers"><option value="4">Top 4 teams</option><option value="8">Top 8 teams</option><option value="16">Top 16 teams</option></select></div>
+     <div class="field"><label>Start date</label><input id="tStart" type="date"></div>
+     <div class="field"><label>End date</label><input id="tEnd" type="date"></div>
     </div>
-
-    <div class="section">
-      <h3>Matches</h3>
-      <div class="matches-area">Loading matches...</div>
-      ${isOwner ? `
-        <div class="inline-form">
-          <select class="select-field home-team"><option value="">Home team</option></select>
-          <select class="select-field away-team"><option value="">Away team</option></select>
-          <input class="field match-date" type="datetime-local">
-          <button class="small-btn add-match">Create match</button>
-        </div>` : ""}
+    <div class="field"><label>Participating teams (minimum 3)</label>
+     <div id="teamInputs" class="team-input-list">
+      <div class="team-input-row"><input class="team-entry" placeholder="Team 1" required><button type="button" onclick="removeTeamInput(this)">×</button></div>
+      <div class="team-input-row"><input class="team-entry" placeholder="Team 2" required><button type="button" onclick="removeTeamInput(this)">×</button></div>
+      <div class="team-input-row"><input class="team-entry" placeholder="Team 3" required><button type="button" onclick="removeTeamInput(this)">×</button></div>
+     </div>
+     <button type="button" class="btn" style="margin-top:12px" onclick="addTeamInput()">+ Add team</button>
     </div>
-
-    <div class="section">
-      <h3>Standings</h3>
-      <div class="standings-area"></div>
-    </div>
-  `;
-  tournamentList.appendChild(card);
-
-  const { data: teams, error: teamError } = await supabaseClient.from("teams")
-    .select("*").eq("tournament_id", tournament.id).order("created_at");
-
-  if (teamError) {
-    card.querySelector(".teams-area").textContent = teamError.message;
-    return;
-  }
-
-  const teamList = teams || [];
-  const teamsArea = card.querySelector(".teams-area");
-
-  if (!teamList.length) {
-    teamsArea.innerHTML = "<p class='muted'>No teams yet.</p>";
-  } else {
-    teamsArea.innerHTML = teamList.map(team => `
-      <div class="team-row">
-        <strong>${escapeHTML(team.name)}</strong>
-        ${isOwner ? `<button class="small-btn remove-btn remove-team" data-id="${escapeHTML(team.id)}">Remove</button>` : ""}
-        <div class="player-list" id="players-${escapeHTML(team.id)}">Loading players...</div>
-        ${isOwner ? `
-          <div class="inline-form">
-            <input class="field player-name" data-team="${escapeHTML(team.id)}" placeholder="Player name">
-            <input class="field jersey-number" data-team="${escapeHTML(team.id)}" type="number" placeholder="Number">
-            <button class="small-btn add-player" data-team="${escapeHTML(team.id)}">Add player</button>
-          </div>` : ""}
-      </div>
-    `).join("");
-  }
-
-  if (isOwner) {
-    const home = card.querySelector(".home-team");
-    const away = card.querySelector(".away-team");
-    teamList.forEach(team => {
-      home.add(new Option(team.name, team.id));
-      away.add(new Option(team.name, team.id));
-    });
-  }
-
-  for (const team of teamList) {
-    const { data: players, error } = await supabaseClient.from("players")
-      .select("*").eq("team_id", team.id).order("created_at");
-    const playerBox = document.getElementById("players-" + team.id);
-    if (!playerBox) continue;
-
-    if (error) {
-      playerBox.textContent = error.message;
-    } else if (!players || !players.length) {
-      playerBox.textContent = "No players yet.";
-    } else {
-      playerBox.innerHTML = players.map(player => `
-        <div>• ${escapeHTML(player.full_name)}
-        ${player.jersey_number != null ? " #" + escapeHTML(player.jersey_number) : ""}
-        ${isOwner ? `<button class="small-btn remove-btn remove-player" data-id="${escapeHTML(player.id)}">Remove</button>` : ""}
-        </div>
-      `).join("");
-    }
-  }
-
-  const { data: matches, error: matchError } = await supabaseClient.from("matches")
-    .select("*").eq("tournament_id", tournament.id).order("scheduled_at");
-
-  const matchList = matches || [];
-  const matchesArea = card.querySelector(".matches-area");
-
-  if (matchError) {
-    matchesArea.textContent = matchError.message;
-  } else if (!matchList.length) {
-    matchesArea.innerHTML = "<p class='muted'>No matches yet.</p>";
-  } else {
-    matchesArea.innerHTML = matchList.map(match => {
-      const homeName = teamList.find(t => t.id === match.home_team_id)?.name || "Home";
-      const awayName = teamList.find(t => t.id === match.away_team_id)?.name || "Away";
-      return `
-        <div class="match-row">
-          <strong>${escapeHTML(homeName)}</strong>
-          ${match.home_score ?? "—"} : ${match.away_score ?? "—"}
-          <strong>${escapeHTML(awayName)}</strong>
-          <p class="muted">${escapeHTML(match.scheduled_at || "Date not set")}</p>
-          ${isOwner ? `
-            <div class="score-form">
-              <input class="home-score" type="number" min="0" placeholder="Home score" value="${match.home_score ?? ""}">
-              <input class="away-score" type="number" min="0" placeholder="Away score" value="${match.away_score ?? ""}">
-              <button class="small-btn save-score" data-id="${escapeHTML(match.id)}">Save score</button>
-            </div>` : ""}
-        </div>`;
-    }).join("");
-  }
-
-  renderStandings(card, teamList, matchList);
-
-  if (isOwner) {
-    card.querySelector(".add-team").onclick = async () => {
-      const name = card.querySelector(".new-team").value.trim();
-      if (!name) return alert("Enter a team name.");
-      const { error } = await supabaseClient.from("teams").insert({
-        tournament_id: tournament.id, name
-      });
-      if (error) alert(error.message);
-      else await loadTournaments();
-    };
-
-    card.querySelector(".add-match").onclick = async () => {
-      const homeId = card.querySelector(".home-team").value;
-      const awayId = card.querySelector(".away-team").value;
-      const date = card.querySelector(".match-date").value;
-      if (!homeId || !awayId || homeId === awayId) {
-        return alert("Choose two different teams.");
-      }
-      const { error } = await supabaseClient.from("matches").insert({
-        tournament_id: tournament.id,
-        home_team_id: homeId,
-        away_team_id: awayId,
-        scheduled_at: date ? new Date(date).toISOString() : null,
-        status: "scheduled"
-      });
-      if (error) alert(error.message);
-      else await loadTournaments();
-    };
-
-    card.querySelectorAll(".add-player").forEach(button => {
-      button.onclick = async () => {
-        const teamId = button.dataset.team;
-        const name = card.querySelector(`.player-name[data-team="${teamId}"]`).value.trim();
-        const numberText = card.querySelector(`.jersey-number[data-team="${teamId}"]`).value;
-        if (!name) return alert("Enter a player name.");
-        const { error } = await supabaseClient.from("players").insert({
-          team_id: teamId,
-          full_name: name,
-          jersey_number: numberText === "" ? null : Number(numberText)
-        });
-        if (error) alert(error.message);
-        else await loadTournaments();
-      };
-    });
-
-    card.querySelectorAll(".remove-team").forEach(button => {
-      button.onclick = async () => {
-        if (!confirm("Remove this team?")) return;
-        const { error } = await supabaseClient.from("teams")
-          .delete().eq("id", button.dataset.id);
-        if (error) alert(error.message);
-        else await loadTournaments();
-      };
-    });
-
-    card.querySelectorAll(".remove-player").forEach(button => {
-      button.onclick = async () => {
-        if (!confirm("Remove this player?")) return;
-        const { error } = await supabaseClient.from("players")
-          .delete().eq("id", button.dataset.id);
-        if (error) alert(error.message);
-        else await loadTournaments();
-      };
-    });
-
-    card.querySelectorAll(".save-score").forEach(button => {
-      button.onclick = async () => {
-        const row = button.closest(".match-row");
-        const home = row.querySelector(".home-score").value;
-        const away = row.querySelector(".away-score").value;
-        if (home === "" || away === "" || Number(home) < 0 || Number(away) < 0) {
-          return alert("Enter both scores.");
-        }
-        const { error } = await supabaseClient.from("matches").update({
-          home_score: Number(home),
-          away_score: Number(away),
-          status: "completed"
-        }).eq("id", button.dataset.id);
-        if (error) alert(error.message);
-        else await loadTournaments();
-      };
-    });
-  }
+    <div class="field"><label><input id="tPublic" type="checkbox" checked style="width:auto"> Make tournament public</label></div>
+    <div id="createMessage" class="error"></div>
+    <button class="btn primary" type="submit">Create tournament</button>
+   </form>
+  </div>
+ </main>`;
+ document.getElementById("createTournamentForm").addEventListener("submit",saveTournament);
 }
-
-function renderStandings(card, teams, matches) {
-  const stats = teams.map(team => ({
-    id: team.id, name: team.name,
-    played: 0, wins: 0, draws: 0, losses: 0, points: 0
-  }));
-
-  matches.filter(match =>
-    match.status === "completed" &&
-    match.home_score !== null &&
-    match.away_score !== null
-  ).forEach(match => {
-    const home = stats.find(t => t.id === match.home_team_id);
-    const away = stats.find(t => t.id === match.away_team_id);
-    if (!home || !away) return;
-
-    home.played++;
-    away.played++;
-
-    if (match.home_score > match.away_score) {
-      home.wins++;
-      home.points += 2;
-      away.losses++;
-    } else if (match.away_score > match.home_score) {
-      away.wins++;
-      away.points += 2;
-      home.losses++;
-    } else {
-      home.draws++;
-      away.draws++;
-      home.points++;
-      away.points++;
-    }
-  });
-
-  stats.sort((a,b) => b.points-a.points || b.wins-a.wins);
-
-  card.querySelector(".standings-area").innerHTML = stats.length ? `
-    <table>
-      <thead>
-        <tr><th>Team</th><th>GP</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr>
-      </thead>
-      <tbody>
-        ${stats.map(team => `
-          <tr>
-            <td>${escapeHTML(team.name)}</td>
-            <td>${team.played}</td>
-            <td>${team.wins}</td>
-            <td>${team.draws}</td>
-            <td>${team.losses}</td>
-            <td><strong>${team.points}</strong></td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  ` : "<p class='muted'>Add teams to see standings.</p>";
+function addTeamInput(){
+ const wrap=document.getElementById("teamInputs");
+ const row=document.createElement("div");
+ row.className="team-input-row";
+ row.innerHTML=`<input class="team-entry" placeholder="Team name"><button type="button" onclick="removeTeamInput(this)">×</button>`;
+ wrap.appendChild(row);
 }
-
-supabaseClient.auth.onAuthStateChange(() => {
-  setTimeout(refreshApp, 0);
-});
-
-refreshApp();
+function removeTeamInput(button){
+ const rows=document.querySelectorAll(".team-input-row");
+ if(rows.length<=3)return;
+ button.parentElement.remove();
+}
+async function saveTournament(event){
+ event.preventDefault();
+ const name=document.getElementById("tName").value.trim();
+ const names=[...document.querySelectorAll(".team-entry")].map(x=>x.value.trim()).filter(Boolean);
+ const unique=[...new Set(names.map(x=>x.toLowerCase()))];
+ if(names.length<3){showMessage("createMessage","Please enter at least 3 team names.");return;}
+ if(unique.length!==names.length){showMessage("createMessage","Team names must be unique.");return;}
+ const tournament={
+  owner_id:currentUser.id,
+  name,
+  format:document.getElementById("tFormat").value,
+  playoff_teams:Number(document.getElementById("tQualifiers").value),
+  start_date:document.getElementById("tStart").value||null,
+  end_date:document.getElementById("tEnd").value||null,
+  is_public:document.getElementById("tPublic").checked
+ };
+ showMessage("createMessage","Creating tournament...");
+ const {data,error}=await db.from("tournaments").insert(tournament).select().single();
+ if(error){showMessage("createMessage",error.message);return;}
+ const teamRows=names.map(teamName=>({tournament_id:data.id,name:teamName}));
+ const inserted=await db.from("teams").insert(teamRows);
+ if(inserted.error){
+  showMessage("createMessage","Tournament created, but teams could not be added: "+inserted.error.message);
+  return;
+ }
+ await loadDashboard();
+}
+async function openTournament(id){
+ const {data,error}=await db.from("tournaments").select("*").eq("id",id).single();
+ if(error){alert(error.message);return;}
+ activeTournament=data;
+ await loadTournamentData();
+}
+async function loadTournamentData(){
+ const [teamResult,matchResult,bracketResult]=await Promise.all([
+  db.from("teams").select("*").eq("tournament_id",activeTournament.id).order("name"),
+  db.from("matches").select("*").eq("tournament_id",activeTournament.id).order("scheduled_at"),
+  db.from("bracket_matches").select("*").eq("tournament_id",activeTournament.id).order("match_number")
+ ]);
+ if(teamResult.error||matchResult.error||bracketResult.error){
+  alert(teamResult.error?.message||matchResult.error?.message||bracketResult.error?.message);
+  return;
+ }
+ teams=teamResult.data||[];
+ matches=matchResult.data||[];
+ bracketMatches=bracketResult.data||[];
+ await renderTournament();
+}
+async function renderTournament(){
+ root.innerHTML=header()+`<main class="main">
+  <div class="page-heading">
+   <div><button class="btn" onclick="dashboard()">← All tournaments</button>
+    <h1 style="margin-top:15px">${esc(activeTournament.name)}</h1>
+    <p class="muted">${esc(activeTournament.format)} · ${teams.length} teams</p>
+   </div>
+   <button class="btn" onclick="dashboard()">Dashboard</button>
+  </div>
+  <nav class="tabs">
+   <button class="tab ${activeTab==="standings"?"active":""}" onclick="setTab('standings')">Standings</button>
+   <button class="tab ${activeTab==="matches"?"active":""}" onclick="setTab('matches')">Matches</button>
+   <button class="tab ${activeTab==="bracket"?"active":""}" onclick="setTab('bracket')">Bracket</button>
+  </nav>
+  <section id="tournamentContent"></section>
+ </main>`;
+ if(activeTab==="standings")renderStandings();
+ if(activeTab==="matches")renderMatches();
+ if(activeTab==="bracket")renderBracket();
+}
+function setTab(tab){
+ activeTab=tab;
+ renderTournament();
+}
+function teamById(id){return teams.find(t=>t.id===id);}
+function teamLabel(id){return teamById(id)?.name||"TBD";}
+function renderStandings(){
+ const rows=teams.map(team=>{
+  const played=matches.filter(m=>m.status==="completed"&&(m.home_team_id===team.id||m.away_team_id===team.id));
+  const wins=played.filter(m=>(m.home_team_id===team.id&&Number(m.home_score)>Number(m.away_score))||(m.away_team_id===team.id&&Number(m.away_score)>Number(m.home_score))).length;
+  const losses=played.length-wins;
+  const scored=played.reduce((sum,m)=>sum+(m.home_team_id===team.id?Number(m.home_score||0):Number(m.away_score||0)),0);
+  const conceded=played.reduce((sum,m)=>sum+(m.home_team_id===team.id?Number(m.away_score||0):Number(m.home_score||0)),0);
+  return {...team,played:played.length,wins,losses,points:wins*2,scored,conceded};
+ }).sort((a,b)=>b.points-a.points||b.wins-a.wins||(b.scored-b.conceded)-(a.scored-a.conceded));
+ document.getElementById("tournamentContent").innerHTML=`
+  <div class="page-heading"><div><h2>Standings</h2><p class="muted">Select a team to view its profile.</p></div>
+   <button class="btn primary" onclick="addMatchPage()">+ Add match</button>
+  </div>
+  <div class="panel table-wrap"><table>
+   <thead><tr><th>#</th><th>Team</th><th>Played</th><th>W</th><th>L</th><th>Points</th></tr></thead>
+   <tbody>${rows.map((t,i)=>`<tr class="clickable" onclick="openTeam('${t.id}')">
+    <td>${i+1}</td><td><div class="team-heading">${logoHTML(t)}<span class="team-name">${esc(t.name)}</span></div></td>
+    <td>${t.played}</td><td>${t.wins}</td><td>${t.losses}</td><td><b>${t.points}</b></td>
+   </tr>`).join("")}</tbody>
+  </table></div>
+  <div class="panel"><h2>Teams</h2><div class="team-list">
+   ${teams.map(t=>`<div class="team-card" onclick="openTeam('${t.id}')">${logoHTML(t)}<b>${esc(t.name)}</b><span class="muted" style="margin-left:auto">View team →</span></div>`).join("")}
+  </div></div>`;
+}
+async function openTeam(id){
+ currentTeam=teamById(id);
+ if(!currentTeam)return;
+ const {data,error}=await db.from("players").select("*").eq("team_id",id).order("full_name");
+ if(error){alert(error.message);return;}
+ players=data||[];
+ const teamMatches=matches.filter(m=>m.home_team_id===id||m.away_team_id===id);
+ document.getElementById("tournamentContent").innerHTML=`
+  <button class="btn" onclick="renderStandings()">← Back to standings</button>
+  <div class="panel" style="margin-top:18px">
+   <div class="team-heading">${logoHTML(currentTeam)}<div><h2 style="margin:0">${esc(currentTeam.name)}</h2><p class="muted">Team profile</p></div></div>
+   <div class="field" style="margin-top:20px"><label>Upload team logo</label>
+    <input id="teamLogoFile" type="file" accept="image/*">
+    <button class="btn primary" style="margin-top:10px" onclick="uploadTeamLogo()">Upload logo</button>
+   </div>
+  </div>
+  <div class="panel"><div class="page-heading"><h2>Roster</h2><button class="btn primary" onclick="addPlayer()">+ Add player</button></div>
+   ${players.length?players.map(p=>`<div class="team-card"><b>${esc(p.full_name)}</b><span class="muted">#${esc(p.jersey_number??"—")}</span><button class="btn danger" style="margin-left:auto" onclick="deletePlayer('${p.id}')">Remove</button></div>`).join(""):'<p class="muted">No players added yet.</p>'}
+  </div>
+  <div class="panel"><h2>Matches</h2>
+   ${teamMatches.length?teamMatches.map(m=>`<div class="match-card"><div class="match-teams">${esc(teamLabel(m.home_team_id))} vs ${esc(teamLabel(m.away_team_id))}</div><div class="match-score">${m.status==="completed"?`${m.home_score} – ${m.away_score}`:"Upcoming"}</div></div>`).join(""):'<p class="muted">No matches yet.</p>'}
+  </div>`;
+}
+async function uploadTeamLogo(){
+ const file=document.getElementById("teamLogoFile").files[0];
+ if(!file){alert("Choose an image first.");return;}
+ if(file.size>5*1024*1024){alert("Please choose an image smaller than 5 MB.");return;}
+ const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+ const path=`${currentUser.id}/${activeTournament.id}/${currentTeam.id}/${Date.now()}.${ext}`;
+ const {error}=await db.storage.from("team-logos").upload(path,file,{upsert:true});
+ if(error){alert(error.message);return;}
+ const {data}=db.storage.from("team-logos").getPublicUrl(path);
+ const update=await db.from("teams").update({logo_url:data.publicUrl}).eq("id",currentTeam.id);
+ if(update.error){alert(update.error.message);return;}
+ currentTeam.logo_url=data.publicUrl;
+ teams=teams.map(t=>t.id===currentTeam.id?currentTeam:t);
+ alert("Team logo uploaded!");
+ openTeam(currentTeam.id);
+}
+async function addPlayer(){
+ const name=prompt("Player's full name:");
+ if(!name||!name.trim())return;
+ const jersey=prompt("Jersey number (optional):");
+ const {error}=await db.from("players").insert({team_id:currentTeam.id,full_name:name.trim(),jersey_number:jersey?Number(jersey):null});
+ if(error){alert(error.message);return;}
+ openTeam(currentTeam.id);
+}
+async function deletePlayer(id){
+ if(!confirm("Remove this player?"))return;
+ const {error}=await db.from("players").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ openTeam(currentTeam.id);
+}
+function renderMatches(){
+ const list=matches.filter(m=>matchTab==="played"?m.status==="completed":m.status!=="completed");
+ document.getElementById("tournamentContent").innerHTML=`
+  <div class="page-heading"><div><h2>Matches</h2><p class="muted">Manage your tournament games and results.</p></div>
+   <button class="btn primary" onclick="addMatchPage()">+ Add match</button>
+  </div>
+  <nav class="tabs">
+   <button class="tab ${matchTab==="played"?"active":""}" onclick="setMatchTab('played')">Played Matches</button>
+   <button class="tab ${matchTab==="upcoming"?"active":""}" onclick="setMatchTab('upcoming')">Upcoming Matches</button>
+  </nav>
+  ${list.length?list.map(m=>`<div class="match-card">
+   <div><div class="match-teams">${esc(teamLabel(m.home_team_id))} vs ${esc(teamLabel(m.away_team_id))}</div>
+    <small class="muted">${m.scheduled_at?new Date(m.scheduled_at).toLocaleString():"Date not set"}</small></div>
+   <div class="match-score">${m.status==="completed"?`${m.home_score} – ${m.away_score}`:"VS"}</div>
+   <button class="btn" onclick="editMatch('${m.id}')">${m.status==="completed"?"View / edit":"Add score"}</button>
+  </div>`).join(""):'<div class="panel empty">No matches in this section yet.</div>'}`;
+}
+function setMatchTab(tab){matchTab=tab;renderMatches();}
+function addMatchPage(){
+ document.getElementById("tournamentContent").innerHTML=`
+  <button class="btn" onclick="renderMatches()">← Back to matches</button>
+  <div class="panel" style="margin-top:18px"><h2>Create match</h2>
+   <form id="matchForm">
+    <div class="field"><label>Home team</label><select id="homeTeam">${teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Away team</label><select id="awayTeam">${teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></div>
+    <div class="field"><label>Date and time</label><input id="matchDate" type="datetime-local"></div>
+    <div id="matchMessage" class="error"></div>
+    <button class="btn primary" type="submit">Create match</button>
+   </form>
+  </div>`;
+ document.getElementById("matchForm").addEventListener("submit",saveMatch);
+}
+async function saveMatch(event){
+ event.preventDefault();
+ const home=document.getElementById("homeTeam").value;
+ const away=document.getElementById("awayTeam").value;
+ if(!home||!away||home===away){showMessage("matchMessage","Choose two different teams.");return;}
+ const date=document.getElementById("matchDate").value;
+ const {error}=await db.from("matches").insert({
+  tournament_id:activeTournament.id,
+  home_team_id:home,
+  away_team_id:away,
+  scheduled_at:date?new Date(date).toISOString():null,
+  status:"scheduled"
+ });
+ if(error){showMessage("matchMessage",error.message);return;}
+ await loadTournamentData();
+ activeTab="matches";
+ matchTab="upcoming";
+ renderTournament();
+}
+async function editMatch(id){
+ const match=matches.find(m=>m.id===id);
+ if(!match)return;
+ const owner=activeTournament.owner_id===currentUser.id;
+ const homeScore=match.home_score??"";
+ const awayScore=match.away_score??"";
+ document.getElementById("tournamentContent").innerHTML=`
+  <button class="btn" onclick="renderMatches()">← Back to matches</button>
+  <div class="panel" style="margin-top:18px">
+   <h2>${esc(teamLabel(match.home_team_id))} vs ${esc(teamLabel(match.away_team_id))}</h2>
+   <p class="muted">${match.scheduled_at?new Date(match.scheduled_at).toLocaleString():"Date not set"}</p>
+   ${owner?`<div class="grid">
+    <div class="field"><label>${esc(teamLabel(match.home_team_id))} score</label><input id="homeScore" type="number" min="0" value="${esc(homeScore)}"></div>
+    <div class="field"><label>${esc(teamLabel(match.away_team_id))} score</label><input id="awayScore" type="number" min="0" value="${esc(awayScore)}"></div>
+   </div>
+   <button class="btn primary" onclick="saveScore('${id}')">Save score</button>
+   <button class="btn" onclick="openMatchStats('${id}')">Player statistics</button>`:
+   `<h2>${match.status==="completed"?`${homeScore} – ${awayScore}`:"Upcoming match"}</h2>`}
+  </div>`;
+}
+async function saveScore(id){
+ const home=document.getElementById("homeScore").value;
+ const away=document.getElementById("awayScore").value;
+ if(home===""||away===""){alert("Enter both scores.");return;}
+ const {error}=await db.from("matches").update({
+  home_score:Number(home),away_score:Number(away),status:"completed"
+ }).eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadTournamentData();
+ activeTab="matches";matchTab="played";renderTournament();
+}
+async function openMatchStats(matchId){
+ const match=matches.find(m=>m.id===matchId);
+ if(!match)return;
+ const teamIds=[match.home_team_id,match.away_team_id];
+ const roster=players;
+ const allPlayers=[];
+ for(const teamId of teamIds){
+  const result=await db.from("players").select("*").eq("team_id",teamId).order("full_name");
+  if(result.error){alert(result.error.message);return;}
+  allPlayers.push(...(result.data||[]));
+ }
+ const statsResult=await db.from("match_player_stats").select("*").eq("match_id",matchId);
+ if(statsResult.error){alert(statsResult.error.message);return;}
+ const stats=statsResult.data||[];
+ const rows=allPlayers.map(p=>{
+  const s=stats.find(x=>x.player_id===p.id)||{};
+  return `<div class="panel">
+   <b>${esc(p.full_name)}</b> <span class="muted">#${esc(p.jersey_number??"—")}</span>
+   <div class="grid">
+    ${["points","rebounds","assists","steals","blocks"].map(key=>`
+     <div class="field"><label>${key[0].toUpperCase()+key.slice(1)}</label>
+      <input type="number" min="0" id="stat_${p.id}_${key}" value="${Number(s[key]||0)}">
+     </div>`).join("")}
+   </div>
+  </div>`;
+ }).join("");
+ root.insertAdjacentHTML("beforeend",`
+  <div class="modal-backdrop" id="statsModal"><div class="modal">
+   <h2>Player statistics</h2>${rows||"<p>No players in either roster yet.</p>"}
+   <div class="modal-actions"><button class="btn" onclick="closeStats()">Cancel</button><button class="btn primary" onclick="savePlayerStats('${matchId}')">Save stats</button></div>
+  </div></div>`);
+}
+function closeStats(){document.getElementById("statsModal")?.remove();}
+async function savePlayerStats(matchId){
+ const match=matches.find(m=>m.id===matchId);
+ if(!match)return;
+ for(const teamId of [match.home_team_id,match.away_team_id]){
+  const result=await db.from("players").select("*").eq("team_id",teamId);
+  if(result.error){alert(result.error.message);return;}
+  for(const p of result.data||[]){
+   const values={};
+   for(const key of ["points","rebounds","assists","steals","blocks"]){
+    values[key]=Number(document.getElementById(`stat_${p.id}_${key}`)?.value||0);
+   }
+   const {error}=await db.from("match_player_stats").upsert(
+    {match_id:matchId,player_id:p.id,...values},
+    {onConflict:"match_id,player_id"}
+   );
+   if(error){alert(error.message);return;}
+  }
+ }
+ closeStats();
+ alert("Player statistics saved.");
+}
+function renderBracket(){
+ const content=document.getElementById("tournamentContent");
+ content.innerHTML=`
+  <div class="page-heading"><div><h2>Playoff bracket</h2><p class="muted">Generate the playoff bracket from the current standings.</p></div>
+   <button class="btn primary" onclick="generateBracket()">Generate bracket</button>
+  </div>
+  <div id="bracketContent"></div>`;
+ drawBracket();
+}
+function drawBracket(){
+ const wrap=document.getElementById("bracketContent");
+ if(!wrap)return;
+ if(!bracketMatches.length){wrap.innerHTML='<div class="panel empty">No bracket yet. Generate it when your group stage is finished.</div>';return;}
+ const rounds=[...new Set(bracketMatches.map(m=>m.round_name))];
+ wrap.innerHTML=`<div class="bracket">${rounds.map(round=>`
+  <div class="bracket-round"><h3>${esc(round)}</h3>
+   ${bracketMatches.filter(m=>m.round_name===round).map(m=>`
+    <div class="bracket-game">
+     <div class="bracket-team ${m.winner_team_id===m.home_team_id?"winner":""}">
+      <span>${esc(teamLabel(m.home_team_id))}</span><b>${m.home_score??""}</b>
+     </div>
+     <div class="bracket-team ${m.winner_team_id===m.away_team_id?"winner":""}">
+      <span>${esc(teamLabel(m.away_team_id))}</span><b>${m.away_score??""}</b>
+     </div>
+     ${activeTournament.owner_id===currentUser.id?`<button class="btn" style="width:100%" onclick="editBracketMatch('${m.id}')">Enter result</button>`:""}
+    </div>`).join("")}
+  </div>`).join("")}</div>`;
+}
+async function generateBracket(){
+ if(bracketMatches.length&&!confirm("A bracket already exists. Replace it?"))return;
+ const completed=matches.filter(m=>m.status==="completed");
+ const stats=teams.map(t=>{
+  const played=completed.filter(m=>m.home_team_id===t.id||m.away_team_id===t.id);
+  const wins=played.filter(m=>(m.home_team_id===t.id&&Number(m.home_score)>Number(m.away_score))||(m.away_team_id===t.id&&Number(m.away_score)>Number(m.home_score))).length;
+  return {team:t,wins,played:played.length};
+ }).sort((a,b)=>b.wins-a.wins||b.played-a.played);
+ const count=Math.min(Number(activeTournament.playoff_teams||4),stats.length);
+ if(count<2){alert("You need at least two teams to make a bracket.");return;}
+ const qualifiers=stats.slice(0,count);
+ const rounds=[];
+ let size=2;while(size<count)size*=2;
+ rounds.push({name:size===2?"Final":size===4?"Semifinals":size===8?"Quarterfinals":"Round 1",teams:qualifiers.map(x=>x.team)});
+ const pairings=[];
+ for(let i=0;i<size/2;i++){
+  pairings.push({home:qualifiers[i]?.team||null,away:qualifiers[size-1-i]?.team||null});
+ }
+ const rows=pairings.filter(p=>p.home&&p.away).map((p,i)=>({
+  tournament_id:activeTournament.id,round_name:rounds[0].name,match_number:i+1,
+  home_team_id:p.home.id,away_team_id:p.away.id,status:"scheduled"
+ }));
+ if(!rows.length){alert("Not enough qualifying teams.");return;}
+ if(bracketMatches.length)await db.from("bracket_matches").delete().eq("tournament_id",activeTournament.id);
+ const {error}=await db.from("bracket_matches").insert(rows);
+ if(error){alert(error.message);return;}
+ await loadTournamentData();
+ activeTab="bracket";renderTournament();
+}
+async function editBracketMatch(id){
+ const match=bracketMatches.find(m=>m.id===id);
+ if(!match)return;
+ const home=prompt(`${teamLabel(match.home_team_id)} score:`,match.home_score??"");
+ if(home===null)return;
+ const away=prompt(`${teamLabel(match.away_team_id)} score:`,match.away_score??"");
+ if(away===null)return;
+ if(home===""||away===""){alert("Enter both scores.");return;}
+ const homeScore=Number(home),awayScore=Number(away);
+ if(!Number.isFinite(homeScore)||!Number.isFinite(awayScore)||homeScore===awayScore){alert("Enter valid scores. A playoff match cannot end in a tie.");return;}
+ const winner=homeScore>awayScore?match.home_team_id:match.away_team_id;
+ const {error}=await db.from("bracket_matches").update({
+  home_score:homeScore,away_score:awayScore,winner_team_id:winner,status:"completed"
+ }).eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadTournamentData();
+ activeTab="bracket";renderTournament();
+}
+async function start(){
+ const {data}=await db.auth.getSession();
+ if(data.session?.user){
+  currentUser=data.session.user;
+  await loadDashboard();
+ }else authPage("signup");
+}
+start();
 </script>
 </body>
 </html>
