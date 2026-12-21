@@ -569,21 +569,106 @@ function renderBracket(){
 function drawBracket(){
  const wrap=document.getElementById("bracketContent");
  if(!wrap)return;
- if(!bracketMatches.length){wrap.innerHTML='<div class="panel empty">No bracket yet. Generate it when your group stage is finished.</div>';return;}
+
+ if(!bracketMatches.length){
+  wrap.innerHTML='<div class="panel empty">No bracket yet. Generate it when your group stage is finished.</div>';
+  return;
+ }
+
  const rounds=[...new Set(bracketMatches.map(m=>m.round_name))];
- wrap.innerHTML=`<div class="bracket">${rounds.map(round=>`
-  <div class="bracket-round"><h3>${esc(round)}</h3>
-   ${bracketMatches.filter(m=>m.round_name===round).map(m=>`
-    <div class="bracket-game">
-     <div class="bracket-team ${m.winner_team_id===m.home_team_id?"winner":""}">
-      <span>${esc(teamLabel(m.home_team_id))}</span><b>${m.home_score??""}</b>
+
+ const finalMatch=bracketMatches.find(
+  m=>m.round_name==="Final" &&
+  m.status==="completed" &&
+  m.winner_team_id
+ );
+
+ let celebration="";
+
+ if(finalMatch){
+  const champion=teamLabel(finalMatch.winner_team_id);
+  const runnerUp=teamLabel(
+   finalMatch.winner_team_id===finalMatch.home_team_id
+    ?finalMatch.away_team_id
+    :finalMatch.home_team_id
+  );
+
+  celebration=`
+   <div style="
+    text-align:center;
+    padding:30px 15px;
+    margin-bottom:25px;
+    border:2px solid #f59e0b;
+    border-radius:16px;
+    background:linear-gradient(135deg,#fff7df,#ffffff);
+   ">
+    <div style="font-size:55px">🏆</div>
+    <h1 style="color:#d97706;margin:10px 0">CHAMPIONS!</h1>
+    <h2 style="font-size:28px;margin:10px 0">
+     ${esc(champion)}
+    </h2>
+    <p>Congratulations! You won the tournament!</p>
+
+    <div style="
+     display:flex;
+     justify-content:center;
+     align-items:end;
+     gap:10px;
+     margin-top:25px;
+    ">
+     <div style="padding:15px;background:#e5e7eb;border-radius:10px;flex:1">
+      <div style="font-size:30px">🥈</div>
+      <b>2nd place</b>
+      <div>${esc(runnerUp)}</div>
      </div>
-     <div class="bracket-team ${m.winner_team_id===m.away_team_id?"winner":""}">
-      <span>${esc(teamLabel(m.away_team_id))}</span><b>${m.away_score??""}</b>
+
+     <div style="padding:25px 15px;background:#fef3c7;border-radius:10px;flex:1">
+      <div style="font-size:38px">🥇</div>
+      <b>1st place</b>
+      <div>${esc(champion)}</div>
      </div>
-     ${activeTournament.owner_id===currentUser.id?`<button class="btn" style="width:100%" onclick="editBracketMatch('${m.id}')">Enter result</button>`:""}
-    </div>`).join("")}
-  </div>`).join("")}</div>`;
+
+     <div style="padding:15px;background:#f3e0d0;border-radius:10px;flex:1">
+      <div style="font-size:30px">🥉</div>
+      <b>3rd place</b>
+      <div>Not decided</div>
+     </div>
+    </div>
+
+    <p style="font-size:20px;margin-top:20px">
+     🎉 🎊 🏀 🎊 🎉
+    </p>
+   </div>
+  `;
+ }
+
+ wrap.innerHTML=`
+  ${celebration}
+  <div class="bracket">
+   ${rounds.map(round=>`
+    <div class="bracket-round">
+     <h3>${esc(round)}</h3>
+     ${bracketMatches.filter(m=>m.round_name===round).map(m=>`
+      <div class="bracket-game">
+       <div class="bracket-team ${m.winner_team_id===m.home_team_id?"winner":""}">
+        <span>${esc(teamLabel(m.home_team_id))}</span>
+        <b>${m.home_score??""}</b>
+       </div>
+       <div class="bracket-team ${m.winner_team_id===m.away_team_id?"winner":""}">
+        <span>${esc(teamLabel(m.away_team_id))}</span>
+        <b>${m.away_score??""}</b>
+       </div>
+       ${activeTournament.owner_id===currentUser.id?`
+        <button class="btn" style="width:100%" onclick="editBracketMatch('${m.id}')">
+         Enter result
+        </button>
+       `:""}
+      </div>
+     `).join("")}
+    </div>
+   `).join("")}
+  </div>
+ `;
 }
 async function generateBracket(){
  if(bracketMatches.length&&!confirm("A bracket already exists. Replace it?"))return;
