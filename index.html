@@ -503,60 +503,192 @@ async function saveScore(id){
  await loadTournamentData();
  activeTab="matches";matchTab="played";renderTournament();
 }
-async function openMatchStats(matchId){
- const match=matches.find(m=>m.id===matchId);
- if(!match)return;
- const teamIds=[match.home_team_id,match.away_team_id];
- const roster=players;
- const allPlayers=[];
- for(const teamId of teamIds){
-  const result=await db.from("players").select("*").eq("team_id",teamId).order("full_name");
-  if(result.error){alert(result.error.message);return;}
-  allPlayers.push(...(result.data||[]));
+
+async function openMatchStats(matchId) {
+ const match = matches.find(m => m.id === matchId);
+ if (!match) return;
+
+ const teamIds = [match.home_team_id, match.away_team_id];
+
+ const { data: authData } = await db.auth.getUser();
+ const { data: tournament } = await db
+  .from("tournaments")
+  .select("owner_id")
+  .eq("id", match.tournament_id)
+  .single();
+
+ const canEdit = !!authData?.user &&
+  tournament?.owner_id === authData.user.id;
+
+ const teamResult = await db
+  .from("teams")
+  .select("*")
+  .in("id", teamIds);
+
+ if (teamResult.error) {
+  alert(teamResult.error.message);
+  return;
  }
- const statsResult=await db.from("match_player_stats").select("*").eq("match_id",matchId);
- if(statsResult.error){alert(statsResult.error.message);return;}
- const stats=statsResult.data||[];
- const rows=allPlayers.map(p=>{
-  const s=stats.find(x=>x.player_id===p.id)||{};
-  return `<div class="panel">
-   <b>${esc(p.full_name)}</b> <span class="muted">#${esc(p.jersey_number??"—")}</span>
-   <div class="grid">
-    ${["points","rebounds","assists","steals","blocks"].map(key=>`
-     <div class="field"><label>${key[0].toUpperCase()+key.slice(1)}</label>
-      <input type="number" min="0" id="stat_${p.id}_${key}" value="${Number(s[key]||0)}">
-     </div>`).join("")}
-   </div>
-  </div>`;
- }).join("");
- root.insertAdjacentHTML("beforeend",`
-  <div class="modal-backdrop" id="statsModal"><div class="modal">
-   <h2>Player statistics</h2>${rows||"<p>No players in either roster yet.</p>"}
-   <div class="modal-actions"><button class="btn" onclick="closeStats()">Cancel</button><button class="btn primary" onclick="savePlayerStats('${matchId}')">Save stats</button></div>
-  </div></div>`);
-}
-function closeStats(){document.getElementById("statsModal")?.remove();}
-async function savePlayerStats(matchId){
- const match=matches.find(m=>m.id===matchId);
- if(!match)return;
- for(const teamId of [match.home_team_id,match.away_team_id]){
-  const result=await db.from("players").select("*").eq("team_id",teamId);
-  if(result.error){alert(result.error.message);return;}
-  for(const p of result.data||[]){
-   const values={};
-   for(const key of ["points","rebounds","assists","steals","blocks"]){
-    values[key]=Number(document.getElementById(`stat_${p.id}_${key}`)?.value||0);
-   }
-   const {error}=await db.from("match_player_stats").upsert(
-    {match_id:matchId,player_id:p.id,...values},
-    {onConflict:"match_id,player_id"}
-   );
-   if(error){alert(error.message);return;}
+
+ const statsResult = await db
+  .from("match_player_stats")
+  .select("*")
+  .eq("match_id", matchId);
+
+ if (statsResult.error) {
+  alert(statsResult.error.message);
+  return;
+ }
+
+ const stats = statsResult.data || [];
+ const teams = teamResult.data || [];
+
+ let content = "";
+
+ for (const teamId of teamIds) {
+  const team = teams.find(t => t.id === teamId);
+  const rosterResult = await db
+   .from("players")
+   .select("*")
+   .eq("team_id", teamId)
+   .order("full_name");
+
+  if (rosterResult.error) {
+   alert(rosterResult.error.message);
+   return;
   }
+
+  const roster = rosterResult.data || [];
+
+  content += `
+   <h3>${esc(team?.name || "Team")}</h3>
+   <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;min-width:540px">
+     <thead>
+      <tr>
+       <th>Player</th>
+       <th>PTS</th>
+       <th>REB</th>
+       <th>STL</th>
+       <th>AST</th>
+       <th>BLK</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${roster.map(p => {
+       const s = stats.find(x => x.player_id === p.id) || {};
+       const keys = ["points","rebounds","steals","assists","blocks"];
+
+       return `
+        <tr id="player_${p.id}">
+         <td style="padding:8px">
+          ${esc(p.full_name)}
+          <span class="muted">#${esc(p.jersey_number ?? "—")}</span>
+         </td>
+         ${keys.map(key => {
+          const value = Number(s[key] || 0);
+          const controls = !canEdit ? "" : `
+           <button type="button"
+            onclick="changePlayerStat('${matchId}','${p.id}','${key}',-1)">
+            −
+           </button>
+           ${key === "points" ? `
+            <button type="button" onclick="changePlayerStat('${matchId}','${p.id}','points',1)">+1</button>
+            <button type="button" onclick="changePlayerStat('${matchId}','${p.id}','points',2)">+2</button>
+            <button type="button" onclick="changePlayerStat('${matchId}','${p.id}','points',3)">+3</button>
+           ` : `
+            <button type="button"
+             onclick="changePlayerStat('${matchId}','${p.id}','${key}',1)">+1</button>
+           `}
+          `;
+
+          return `
+           <td style="text-align:center;padding:6px">
+            <strong id="stat_${p.id}_${key}">${value}</strong>
+            <div style="display:flex;justify-content:center;gap:3px;flex-wrap:wrap">
+             ${controls}
+            </div>
+           </td>
+          `;
+         }).join("")}
+        </tr>
+       `;
+      }).join("")}
+     </tbody>
+    </table>
+   </div>
+  `;
  }
- closeStats();
- alert("Player statistics saved.");
+
+ root.insertAdjacentHTML("beforeend", `
+  <div class="modal-backdrop" id="statsModal">
+   <div class="modal">
+    <h2>Box Score</h2>
+    ${content || "<p>No players registered yet.</p>"}
+    <p class="muted">${canEdit ? "Changes save automatically." : "Viewing box score."}</p>
+    <div class="modal-actions">
+     <button class="btn" onclick="closeStats()">Close</button>
+    </div>
+   </div>
+  </div>
+ `);
 }
+
+function closeStats(){document.getElementById("statsModal")?.remove();}
+
+async function changePlayerStat(matchId, playerId, key, delta) {
+ const valueElement = document.getElementById(`stat_${playerId}_${key}`);
+ if (!valueElement) return;
+
+ const row = document.getElementById(`player_${playerId}`);
+ const buttons = row?.querySelectorAll("button");
+
+ if (row?.dataset.saving === "true") return;
+
+ const previous = Number(valueElement.textContent || 0);
+ const next = Math.max(0, previous + delta);
+
+ if (next === previous) return;
+
+ if (row) row.dataset.saving = "true";
+ buttons?.forEach(button => button.disabled = true);
+ valueElement.textContent = next;
+
+ const existing = await db
+  .from("match_player_stats")
+  .select("id")
+  .eq("match_id", matchId)
+  .eq("player_id", playerId)
+  .maybeSingle();
+
+ let error = existing.error;
+
+ if (!error && existing.data) {
+  const result = await db
+   .from("match_player_stats")
+   .update({ [key]: next })
+   .eq("id", existing.data.id);
+  error = result.error;
+ } else if (!error) {
+  const result = await db
+   .from("match_player_stats")
+   .insert({
+    match_id: matchId,
+    player_id: playerId,
+    [key]: next
+   });
+  error = result.error;
+ }
+
+ if (error) {
+  valueElement.textContent = previous;
+  alert("Could not save statistic: " + error.message);
+ }
+
+ if (row) row.dataset.saving = "false";
+ buttons?.forEach(button => button.disabled = false);
+}
+
 function renderBracket(){
  const content=document.getElementById("tournamentContent");
  content.innerHTML=`
